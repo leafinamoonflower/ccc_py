@@ -15,10 +15,15 @@ class Level1(AbstractLevel):
 
         line = 0
 
-        first = input[line]
-        line += 1
+        size = int(input[line])
+        coin_count = 0
+        
+        for i in range(size):
+            line += 1
+            coin_count += input[line].count('C')
 
-        out.append("Hello World!")
+        out.append(str(coin_count))
+        print(str(coin_count))
         
         self.file_access.save_file(file, out)
         return None

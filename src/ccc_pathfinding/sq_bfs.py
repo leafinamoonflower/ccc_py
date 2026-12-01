@@ -22,10 +22,12 @@ class GridBFS:
                 line = list(line)
             for col in range(len(line)):
                 character = line[col]
-                if character == 'O':
+                if character == 'E' or character == 'P':
                     row_list.append(Cell(Location(row, col), CellTags.PASSABLE))
-                elif character == 'X':
+                elif character == 'W':
                     row_list.append(Cell(Location(row, col), CellTags.IMPASSABLE))
+                elif character == 'C':
+                    row_list.append(Cell(Location(row, col), CellTags.COIN))
                 else:
                     print('couldn\'t parse cell (O/X), creating empty')
                     row_list.append(Cell(Location(row, col), CellTags.PASSABLE))
@@ -82,6 +84,9 @@ class GridBFS:
         results = filter(self.in_bounds, neighbors)
         results = filter(self.passable, results)
         return list(results)
+
+    def get_cell(self, location) -> Cell:
+        return self.grid[location.row][location.col]
             
 class Cell:
     def __init__(self, location, tag: CellTags = CellTags.PASSABLE):

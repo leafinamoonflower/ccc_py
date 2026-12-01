@@ -29,6 +29,8 @@ def main():
         for file in archive.namelist():
             if file.startswith('in'):
                 archive.extract(file, path=input_dir)
+            elif file.endswith('.in'):
+                archive.extract(file, path=input_dir)
             # elif file.endswith('.pdf'):
             #     archive.extract(file, path=docs_dir)
             else:

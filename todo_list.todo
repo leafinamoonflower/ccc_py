@@ -1,36 +1,13 @@
 # ToDo List
 
-## Algorithms
+## General
 
-### Search Algorithms
+- [ ]: Refactor the ENTIRE codebase.
+- [ ]: Include basic algorithms.
+- [ ]: Prepare for next CCC with CatCoder and LeetCode!
 
-- [ ] Linear Search
-- [ ] Binary Search
-- [ ] Depth First Search
-- [ ] Breadth First Search
+## Refactoring
 
-### Sorting Algorithms
-
-- [ ] ...
-
-### Graph Algorithms
-
-- [ ] Kruskal's Algorithm
-- [ ] Dijkstra's Algorithm
-- [ ] A-star Algorithm
-- [ ] Flood Fill Algorithm
-- [ ] Lee Algorithm
-
-### Array Algorithms
-
-- [ ] Kadane's Algorithm
-- [ ] Quickselect Algorithm
-
-### Other Algorithms
-
-- [ ] Euclid's Algorithm
-
-Practice Catcoder:
-
-- [ ] Practice Something Simple
-- [ ] Practice Previous School CCC
+- [ ]: Make a new Level System (Only one python file)
+- [ ]: Adjust .justfile for new System
+- [ ]: More adjustable .zip extraction

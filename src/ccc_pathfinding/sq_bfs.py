@@ -1,7 +1,12 @@
 from ccc_pathfinding.cell_tags import CellTags
 from queue import Queue
 
+Location = tuple[int, int]
 
+class Cell:
+    def __init__(self, location, tag: CellTags = CellTags.PASSABLE):
+        self.location: Location = location
+        self.tag: CellTags = tag
 class GridBFS:
     
     # ----- constructor: -----
@@ -23,14 +28,14 @@ class GridBFS:
             for col in range(len(line)):
                 character = line[col]
                 if character == 'E' or character == 'P':
-                    row_list.append(Cell(Location(row, col), CellTags.PASSABLE))
-                elif character == 'W':
-                    row_list.append(Cell(Location(row, col), CellTags.IMPASSABLE))
+                    row_list.append(Cell((row, col), CellTags.PASSABLE))
+                elif character == 'W' or character == 'G':
+                    row_list.append(Cell((row, col), CellTags.IMPASSABLE))
                 elif character == 'C':
-                    row_list.append(Cell(Location(row, col), CellTags.COIN))
+                    row_list.append(Cell((row, col), CellTags.COIN))
                 else:
                     print('couldn\'t parse cell (O/X), creating empty')
-                    row_list.append(Cell(Location(row, col), CellTags.PASSABLE))
+                    row_list.append(Cell((row, col), CellTags.PASSABLE))
             self.grid.append(row_list)
                 
     def print_grid(self):
@@ -40,6 +45,8 @@ class GridBFS:
             for cell in row:
                 if cell.tag == CellTags.PASSABLE:
                     row_out += '_, '
+                elif cell.tag == CellTags.COIN:
+                    row_out += 'c, '
                 else:
                     row_out += 'X, '
             row_out = row_out[:-2] + ']\n '
@@ -67,33 +74,50 @@ class GridBFS:
 
         return visited_from
 
-    def in_bounds(self, location) -> bool:
-        row = location.row
-        col = location.col
+    def bfs_coin(self, start: Location):
+        queue = Queue[Location]()
+        queue.put(start)
+
+        visited_from: dict[Location, Location] = {}
+        visited_from[start] = start
+
+        while not queue.empty():
+            current: Location = queue.get()
+
+            if self.get_cell(current).tag == CellTags.COIN:
+                break
+
+            for next in self.neighbors(current):
+                if next not in visited_from:
+                    queue.put(next)
+                    visited_from[next] = current
+
+        #self.print_grid()
+        return visited_from, current
+
+    def in_bounds(self, location: Location) -> bool:
+        (row, col) = location
         return 0 <= row < len(self.grid) and 0 <= col < len(self.grid[0])
 
     def passable(self, location) -> bool:
-        row = location.row
-        col = location.col
+        (row, col) = location
         return False if self.grid[row][col].tag == CellTags.IMPASSABLE else True
         
     def neighbors(self, location):
-        row = location.row
-        col = location.col
-        neighbors = [Location(row, col+1), Location(row, col-1), Location(row+1, col), Location(row-1, col)]
+        (row, col) = location
+        neighbors = [(row, col+1), (row, col-1), (row+1, col), (row-1, col)]
         results = filter(self.in_bounds, neighbors)
         results = filter(self.passable, results)
         return list(results)
 
     def get_cell(self, location) -> Cell:
-        return self.grid[location.row][location.col]
-            
-class Cell:
-    def __init__(self, location, tag: CellTags = CellTags.PASSABLE):
-        self.location: Location = location
-        self.tag: CellTags = tag
+        (row, col) = location
+        return self.grid[row][col]
 
-class Location:
-    def __init__(self, row, col):
-        self.row: int = row
-        self.col: int = col
+    def exist_coin(self) -> bool:
+        for row in self.grid:
+            for cell in row:
+                if cell.tag == CellTags.COIN:
+                    return True
+        return False
+            

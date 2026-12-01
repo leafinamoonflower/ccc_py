@@ -1,6 +1,7 @@
 from ccc_levels.abstract_level import AbstractLevel
 from ccc_pathfinding.sq_bfs import GridBFS, Cell, Location
 from ccc_pathfinding.cell_tags import CellTags
+import heapq
 
 class Level5(AbstractLevel):
     
@@ -32,41 +33,82 @@ class Level5(AbstractLevel):
         pacman_coords = input[line].split(' ')
         pacman_loc: Location = (int(pacman_coords[0])-1, int(pacman_coords[1])-1)
             
-        line += 1
-        max_seq_len = int(input[line])
-
         #coin_count = 0
-        pac_commands = ''
 
-        while bfs_grid.exist_coin():
-            path, coin_loc = bfs_grid.bfs_coin(pacman_loc)
-            bfs_grid.get_cell(coin_loc).tag = CellTags.PASSABLE
-            pac_commands += construct_commands(path, coin_loc, pacman_loc)
-            print(pac_commands)
-            pacman_loc = coin_loc
+        line += 1
+        ghost_count = int(input[line])
 
-        #line += 1
-        #ghost_count = int(input[line])
-
-        #ghost_dict = {}
+        ghost_dict = {}
         
-        #for i in range(ghost_count):
-        #    line += 1
-        #    ghost_coords = input[line].split(' ')
-        #    ghost_loc: Location = Location(int(ghost_coords[0])-1, int(ghost_coords[1])-1)
+        for i in range(ghost_count):
+            line += 1
+            ghost_coords = input[line].split(' ')
+            ghost_loc: Location = (int(ghost_coords[0])-1, int(ghost_coords[1])-1)
 
-        #    line += 1
-        #    ghost_seq_len = int(input[line])
+            line += 1
+            ghost_seq_len = int(input[line]) * 2
 
-        #    line += 1
-        #    ghost_seq = input[line]
+            line += 1
+            ghost_seq = input[line] + input[line][::-1]
 
-        #    ghost_dict[i] = Ghost(ghost_loc, ghost_seq, ghost_seq_len)
+            ghost_dict[i] = Ghost(ghost_loc, ghost_seq, ghost_seq_len)
 
-        # survived = True
+        # No idea anymore so I am trying out Dijkstra's for studying.
+
+        pq = []
+
+        dist = {}
+        prev = {}
+        coin_loc = (0, 0)
+
+        for y in range(size):
+            for x in range(size):
+                dist[(y, x)] = float('inf')
+                prev[(y, x)] = None
+
+        dist[pacman_loc] = 0
+        prev[pacman_loc] = pacman_loc
+        heapq.heappush(pq, (0, pacman_loc))
+
+        while pq:
+            print(pq)
+            d, u = heapq.heappop(pq)
+
+            for v in bfs_grid.neighbors(u):
+                weight = 1
+
+                viable = True
+                for ghost in ghost_dict.values():
+                    (g_row, g_col) = ghost.location
+                    index = int(d)
+                    seq_c = ghost.sequence[:index]
+                    g_row -= (seq_c.count('U'))
+                    g_row += (seq_c.count('D'))
+                    g_col -= (seq_c.count('L'))
+                    g_col += (seq_c.count('R'))
+
+                    if (g_row, g_col) == v:
+                        viable = False
+                        break
+                    
+                if not viable:
+                    continue
+
+                if bfs_grid.get_cell(v).tag == CellTags.COIN:
+                    coin_loc = v
+                    prev[v] = u
+                    break
+                
+                if dist[v] > d + weight:
+                    dist[v] = d + weight
+                    prev[v] = u
+                    heapq.heappush(pq, (dist[v], v))
+        #raise Exception('Coin not found.')
+
+
+        pac_commands = construct_commands(prev, coin_loc, pacman_loc)
 
         out.append(pac_commands)
-        print(pac_commands)
         
         self.file_access.save_file(file, out)
         return None
@@ -97,6 +139,7 @@ def construct_commands(path: dict[Location, Location], coin_loc: Location, pac_l
                 commands += 'R'
         else:
             print("Help...")
+            return "Hello World"
 
         current = path[current]
         (cur_row, cur_col) = current

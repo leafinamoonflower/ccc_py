@@ -27,9 +27,9 @@ class GridBFS:
                 line = list(line)
             for col in range(len(line)):
                 character = line[col]
-                if character == 'E' or character == 'P':
+                if character == 'E' or character == 'P' or character == 'G':
                     row_list.append(Cell((row, col), CellTags.PASSABLE))
-                elif character == 'W' or character == 'G':
+                elif character == 'W':
                     row_list.append(Cell((row, col), CellTags.IMPASSABLE))
                 elif character == 'C':
                     row_list.append(Cell((row, col), CellTags.COIN))
